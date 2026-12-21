@@ -1,0 +1,111 @@
+<div class="wrap">
+<header>
+  <div><h1>Fake News Detector</h1><p class="sub">Check how closely an article's writing matches known fake or real news.</p></div>
+  <button id="theme" class="ghost" type="button">Switch theme</button>
+</header>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="check" aria-selected="true">Check article</button>
+  <button role="tab" data-tab="batch" aria-selected="false">Batch check</button>
+  <button role="tab" data-tab="history" aria-selected="false">History</button>
+  <button role="tab" data-tab="report" aria-selected="false">Model report</button>
+  <button role="tab" data-tab="about" aria-selected="false">How it works</button>
+</nav>
+
+<section id="check">
+  <div class="cols">
+    <div class="panel">
+      <label for="text">Paste a headline and article (English)</label>
+      <textarea id="text" rows="14" placeholder="Paste the full article here. At least a few sentences are needed."></textarea>
+      <div class="meta"><span id="count">0 words</span><label class="inline"><input type="checkbox" id="live"> Check while I type</label></div>
+      <div class="row">
+        <button id="analyze" type="button">Check article</button>
+        <button id="ex-real" class="ghost" type="button">Real example</button>
+        <button id="ex-fake" class="ghost" type="button">Fake example</button>
+        <label class="file ghost">Upload .txt<input type="file" id="txtfile" accept=".txt,text/plain"></label>
+        <button id="clear" class="ghost" type="button">Clear</button>
+      </div>
+      <p id="msg" role="alert"></p>
+    </div>
+    <div class="panel" id="result" aria-live="polite">
+      <div id="empty" class="muted">The verdict appears here. Try one of the examples.</div>
+      <div id="out" hidden>
+        <div id="stamp" class="stamp"></div>
+        <p id="explain"></p>
+        <div class="meter" aria-hidden="true"><b id="needle"></b></div>
+        <div class="scale"><span>Real</span><span>Unsure</span><span>Fake</span></div>
+        <p class="big"><span id="pct"></span> fake-style score</p>
+        <p class="muted">A style match, not a fact check. Real news is sometimes marked fake, so verify it.</p>
+        <div class="row">
+          <button id="copyrep" class="ghost" type="button">Copy report</button>
+          <button id="dlrep" class="ghost dl" type="button">Download report</button>
+        </div>
+        <h3>Verify with trusted sources</h3>
+        <ul id="links"></ul>
+      </div>
+    </div>
+  </div>
+  <div id="detail" hidden>
+    <div class="cols">
+      <div class="panel"><h2>Words that drove the score</h2><p class="muted">Longer bar means stronger pull.</p><div id="bars"></div></div>
+      <div class="panel"><h2>Writing style signals</h2><p class="muted">Extra clues. They do not change the score.</p><dl id="signals"></dl></div>
+    </div>
+    <div class="panel"><h2>Highlighted article</h2><p class="muted"><mark class="f">pushes toward fake</mark> <mark class="r">pushes toward real</mark></p><div id="marked"></div></div>
+  </div>
+</section>
+
+<section id="batch" hidden>
+  <div class="panel">
+    <h2>Check many articles at once</h2>
+    <p>Upload or paste CSV with a <code>text</code> column. A <code>title</code> column is optional. Add a <code>label</code> column (REAL or FAKE) to measure accuracy.</p>
+    <textarea id="csv" rows="6" placeholder="title,text,label"></textarea>
+    <div class="row">
+      <button id="run" type="button">Check all rows</button>
+      <label class="file ghost">Upload CSV<input type="file" id="csvfile" accept=".csv,text/csv"></label>
+      <button id="sample" class="ghost" type="button">Load sample CSV</button>
+    </div>
+    <p id="batchmsg" role="alert"></p>
+    <div id="batchout" hidden>
+      <p id="summary" class="big"></p>
+      <div class="row"><button id="copycsv" class="ghost" type="button">Copy results</button><button id="dlcsv" class="ghost dl" type="button">Download results CSV</button></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Article</th><th>Verdict</th><th>Fake score</th><th>Label</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="history" hidden>
+  <div class="panel">
+    <h2>Recent checks</h2>
+    <p class="muted">Saved only in this browser. Latest 25.</p>
+    <p id="stats" class="big"></p>
+    <ul id="hist"></ul>
+    <button id="wipe" class="ghost" type="button">Delete history</button>
+  </div>
+</section>
+
+<section id="report" hidden>
+  <div class="panel"><h2>Test results</h2><p id="data"></p>
+    <div class="scroll"><table><thead><tr><th>Model</th><th>Cross-validation</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody id="models"></tbody></table></div>
+  </div>
+  <div class="panel"><h2>Confusion matrix: Logistic Regression</h2>
+    <div class="scroll"><table class="cm"><thead><tr><th></th><th>Predicted real</th><th>Predicted fake</th></tr></thead><tbody id="cm"></tbody></table></div>
+  </div>
+</section>
+
+<section id="about" hidden>
+  <div class="panel">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Clean.</b> Links, publisher names, dates and common words are removed.</li>
+      <li><b>Measure.</b> Words and word pairs become TF-IDF numbers (20,000 features).</li>
+      <li><b>Classify.</b> Logistic regression turns them into a score from 0% (real style) to 100% (fake style).</li>
+      <li><b>Decide.</b> 65% or more is Fake, 35% or less is Real, anything between is Unsure. Very short or unfamiliar text is always Unsure.</li>
+    </ol>
+    <h2>Limits</h2>
+    <ul>
+      <li>It judges writing patterns. It does not check facts, so a well-written false story can pass.</li>
+      <li>It learned from English news and posts: US politics, Indian and BBC news, and COVID-19 posts. Health, science and recent events are less reliable.</li>
+      <li>The test accuracy applies to articles like the training data, not to all news.</li>
+    </ul>
+  </div>
+</section>
+</div>
